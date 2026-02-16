@@ -1,0 +1,15 @@
+{% extends 'base.html' %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow p-4 border-0" style="border-radius: 20px;">
+            <h2 class="text-center fw-bold mb-4">Add a New Book</h2>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %} {{ form.as_p }}
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg shadow-sm">Post Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

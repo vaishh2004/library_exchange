@@ -1,0 +1,38 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fas fa-book text-warning me-2"></i> My Collection</h2>
+        <a href="{% url 'add_book' %}" class="btn btn-primary">+ Add New Book</a>
+    </div>
+
+    <div class="row">
+        {% for book in user_books %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 shadow-sm border-0" style="border-radius: 15px;">
+                {% if book.image %}
+                <img src="{{ book.image.url }}" class="card-img-top" style="height: 200px; object-fit: cover; border-radius: 15px 15px 0 0;"> {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">{{ book.title }}</h5>
+                    <p class="text-muted small">By {{ book.author }}</p>
+                    <hr>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="badge {% if book.is_available %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if book.is_available %}Available{% else %}Exchanged{% endif %}
+                        </span>
+                        <a href="{% url 'delete_book' book.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this book from library?')">
+                            <i class="fas fa-trash"></i> Remove
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %} {% if books %} {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+            <p class="lead">You haven't added any books to your collection yet.</p>
+            <a href="{% url 'add_book' %}" class="btn btn-primary">Add Your First Book</a>
+        </div>
+        {% endif %} {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends 'base.html' %} {% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card p-4 shadow-sm">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% if book.image %}
+                    <img src="{{ book.image.url }}" class="img-fluid rounded shadow" alt="..."> {% else %}
+                    <div class="bg-light d-flex align-items-center justify-content-center h-100 rounded">
+                        <p class="text-muted">No Preview</p>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-8 ps-md-4">
+                    <div class="card-body">
+                        <h1 class="display-6 fw-bold text-dark">{{ book.title }}</h1>
+                        <h5 class="text-primary mb-3">Author: {{ book.author }}</h5>
+                        <hr>
+                        <p class="text-secondary" style="line-height: 1.8;">{{ book.description }}</p>
+                        <p class="mt-4"><strong>Owner:</strong> {{ book.owner.username }}</p>
+
+                        <div class="mt-4">
+                            {% if user.is_authenticated %} {% if book.owner != user %}
+                            <a href="{% url 'send_request' book.pk %}" class="btn btn-success btn-lg px-5 shadow">Request to Borrow</a> {% else %}
+                            <button class="btn btn-secondary btn-lg disabled">This is your book</button> {% endif %} {% else %}
+                            <a href="/admin/login/" class="btn btn-warning btn-lg">Login to Request</a> {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
