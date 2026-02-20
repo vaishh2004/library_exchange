@@ -1,0 +1,75 @@
+{% extends 'base.html' %} 
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card p-4 shadow-sm border-0">
+            <div class="row g-0">
+                <div class="col-md-4">
+                    {% if book.image %}
+                        <img src="{{ book.image.url }}" class="img-fluid rounded shadow" alt="{{ book.title }}"> 
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center h-100 rounded" style="min-height: 300px; border: 1px dashed #ddd;">
+                            <p class="text-muted">No Preview Available</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-8 ps-md-4">
+                    <div class="card-body">
+                        <h1 class="display-6 fw-bold text-dark">{{ book.title }}</h1>
+                        <h5 class="text-primary mb-3"><i class="fas fa-pen-nib me-2"></i>Author: {{ book.author }}</h5>
+                        <hr>
+                        <p class="text-secondary" style="line-height: 1.8;">{{ book.description }}</p>
+                        <p class="mt-4"><strong><i class="fas fa-user me-2"></i>Owner:</strong> {{ book.owner.username }}</p>
+
+                        <div class="mt-4">
+                            {% if user.is_authenticated %}
+                                
+                                {% if book.owner != user %}
+                                    {% if book.is_available %}
+                                        <form action="{% url 'send_request' book.pk %}" method="POST" class="bg-light p-3 rounded border">
+                                            {% csrf_token %}
+                                            <div class="mb-3">
+                                                <label class="form-label fw-bold"><i class="fas fa-calendar-alt me-2"></i>Select Borrow Duration:</label>
+                                                <select name="duration_days" class="form-select shadow-sm" required>
+                                                    <option value="7">7 Days (1 Week)</option>
+                                                    <option value="14">14 Days (2 Weeks)</option>
+                                                    <option value="30">30 Days (1 Month)</option>
+                                                </select>
+                                                <small class="text-muted mt-1 d-block">Note: Late return will incur a penalty of ₹10/day.</small>
+                                            </div>
+                                            <button type="submit" class="btn btn-success btn-lg w-100 shadow">
+                                                <i class="fas fa-paper-plane me-2"></i>Send Request to Borrow
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-ban me-2"></i> This book is currently exchanged and not available.
+                                        </div>
+                                    {% endif %}
+                                
+                                {% else %}
+                                    <div class="alert alert-info d-inline-block w-100">
+                                        <i class="fas fa-user-check me-2"></i> <strong>This is your book!</strong> You can't request your own book.
+                                    </div>
+                                    <div class="mt-2">
+                                        <a href="{% url 'edit_book' book.pk %}" class="btn btn-outline-primary btn-lg px-4">
+                                            <i class="fas fa-edit me-2"></i>Edit Book Details
+                                        </a>
+                                    </div>
+                                {% endif %}
+
+                            {% else %}
+                                <div class="alert alert-secondary">
+                                    <i class="fas fa-lock me-2"></i> Please login to send a borrow request.
+                                </div>
+                                <a href="{% url 'login' %}" class="btn btn-warning btn-lg px-5">Login Now</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
