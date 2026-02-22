@@ -4,15 +4,32 @@ from django.utils import timezone
 import datetime
 
 class Book(models.Model):
+    # लोकेशनसाठी काही ठराविक पर्याय (ऐच्छिक - तुला हवे असल्यास वापर)
+    LOCATION_CHOICES = [
+        ('Pune', 'Pune'),
+        ('Mumbai', 'Mumbai'),
+        ('Nashik', 'Nashik'),
+        ('Nagpur', 'Nagpur'),
+        ('Chh. Sambhajinagar', 'Chh. Sambhajinagar'),
+        ('Other', 'Other'),
+    ]
+
     title = models.CharField(max_length=200)
     author = models.CharField(max_length=100)
     description = models.TextField()
     owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='owned_books')
     is_available = models.BooleanField(default=True)
     image = models.ImageField(upload_to='book_covers/', null=True, blank=True)
+    
+    # नवीन लोकेशन फील्ड ॲड केले आहे
+    location = models.CharField(
+        max_length=100, 
+        choices=LOCATION_CHOICES, # पर्याय हवे असतील तर
+        default='Pune'
+    )
 
     def __str__(self):
-        return self.title
+        return f"{self.title} ({self.location})"
 
 class ExchangeRequest(models.Model):
     STATUS_CHOICES = [
@@ -28,25 +45,21 @@ class ExchangeRequest(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
     requested_at = models.DateTimeField(auto_now_add=True)
     
-    # नवीन फील्ड्स
     duration_days = models.IntegerField(default=7) 
     approved_at = models.DateTimeField(null=True, blank=True) 
 
     def get_due_date(self):
-        """पुस्तक परत करण्याची शेवटची तारीख मोजणे"""
         if self.approved_at:
             return self.approved_at + timezone.timedelta(days=self.duration_days)
         return None
 
     def days_remaining(self):
-        """किती दिवस उरले आहेत याचा हिशोब"""
         if self.status == 'Approved' and self.approved_at:
             due_date = self.get_due_date()
             today = timezone.now()
             
             if today < due_date:
                 diff = due_date - today
-                # १ दिवसापेक्षा कमी वेळ असेल तर तासात दाखवू शकतो, नाहीतर दिवसात
                 if diff.days == 0:
                     return "Due Today"
                 return f"{diff.days} Days Left"
@@ -58,7 +71,6 @@ class ExchangeRequest(models.Model):
         return "-"
 
     def get_penalty(self):
-        """दंड मोजणे: दररोज ₹१० प्रमाणे"""
         if self.status == 'Approved' and self.approved_at:
             due_date = self.get_due_date()
             if timezone.now() > due_date:

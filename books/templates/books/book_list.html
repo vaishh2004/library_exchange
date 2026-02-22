@@ -8,19 +8,32 @@
     </div>
 
     <form method="GET" action="{% url 'book_list' %}" class="mb-4">
-        <div class="input-group shadow-sm">
-            <input type="text" name="q" class="form-control" placeholder="Search by title or author..." value="{{ request.GET.q }}">
-            <button class="btn btn-primary" type="submit">
-                <i class="fas fa-search me-1"></i> Search
-            </button>
+        <div class="row g-2">
+            <div class="col-md-6">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-book text-muted"></i></span>
+                    <input type="text" name="q" class="form-control border-start-0" placeholder="Search by title or author..." value="{{ request.GET.q }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-map-marker-alt text-danger"></i></span>
+                    <input type="text" name="location" class="form-control border-start-0" placeholder="City or Area..." value="{{ request.GET.location }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100 shadow-sm" type="submit">
+                    <i class="fas fa-search me-1"></i> Search
+                </button>
+            </div>
         </div>
     </form>
 
-    {% if request.GET.q %}
+    {% if request.GET.q or request.GET.location %}
     <div class="mb-4">
-        <h5 class="text-muted">
-            <i class="fas fa-search me-2"></i> Found {{ all_books.count }} results for "{{ request.GET.q }}"
-            <a href="{% url 'book_list' %}" class="btn btn-link btn-sm text-decoration-none ms-2">Clear Search</a>
+        <h5 class="text-muted d-flex align-items-center">
+            <i class="fas fa-filter me-2 text-primary"></i> Found {{ all_books.count }} results {% if request.GET.q %} for "{{ request.GET.q }}"{% endif %} {% if request.GET.location %} in "{{ request.GET.location }}"{% endif %}
+            <a href="{% url 'book_list' %}" class="btn btn-outline-secondary btn-sm ms-3 rounded-pill">Clear All</a>
         </h5>
     </div>
     {% else %} {% if recent_books %}
@@ -31,11 +44,14 @@
         <div class="row">
             {% for book in recent_books %}
             <div class="col-md-3 mb-4">
-                <div class="card h-100 shadow border-warning" style="border-width: 2px;">
+                <div class="card h-100 shadow border-warning position-relative" style="border-width: 2px;">
+                    <span class="position-absolute top-0 end-0 badge bg-dark opacity-75 m-2" style="font-size: 0.7rem;">
+                        <i class="fas fa-map-marker-alt me-1 text-warning"></i>{{ book.location }}
+                    </span>
                     <div class="card-body">
-                        <h5 class="card-title fw-bold mb-1" style="font-size: 1rem;">{{ book.title }}</h5>
+                        <h5 class="card-title fw-bold mb-1 text-truncate" style="font-size: 1rem;">{{ book.title }}</h5>
                         <p class="text-muted small mb-3">By {{ book.author }}</p>
-                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-dark w-100">View Details</a>
+                        <a href="{% url 'book_detail' book.pk %}" class="btn btn-sm btn-dark w-100 stretched-link">View Details</a>
                     </div>
                 </div>
             </div>
@@ -45,14 +61,23 @@
     </div>
     {% endif %} {% endif %}
 
-    <h3 class="fw-bold mb-4">{% if request.GET.q %}Search Results{% else %}Explore All Books{% endif %}</h3>
+    <h3 class="fw-bold mb-4">{% if request.GET.q or request.GET.location %}Search Results{% else %}Explore All Books{% endif %}</h3>
     <div class="row">
         {% for book in all_books %}
         <div class="col-md-4 mb-4">
-            <div class="card h-100 shadow-sm border-0">
+            <div class="card h-100 shadow-sm border-0 overflow-hidden">
                 <div class="card-body">
-                    <h5 class="card-title fw-bold">{{ book.title }}</h5>
-                    <p class="card-text text-secondary small">By {{ book.author }}</p>
+                    <div class="d-flex justify-content-between">
+                        <h5 class="card-title fw-bold text-truncate mb-0">{{ book.title }}</h5>
+                    </div>
+                    <p class="card-text text-secondary small mb-2">By {{ book.author }}</p>
+
+                    <div class="mb-3">
+                        <span class="text-muted small">
+                            <i class="fas fa-location-arrow text-primary me-1"></i> {{ book.location }}
+                        </span>
+                    </div>
+
                     <div class="d-flex justify-content-between align-items-center mt-3">
                         <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-3 py-2">Available</span>
                         <a href="{% url 'book_detail' book.pk %}" class="btn btn-primary btn-sm px-3 shadow-sm">Details</a>
@@ -63,8 +88,8 @@
         {% empty %}
         <div class="col-12 text-center py-5">
             <i class="fas fa-book-open fa-4x text-muted mb-3 opacity-25"></i>
-            <h4 class="text-muted">No books found!</h4>
-            <p>Be the first to <a href="{% url 'add_book' %}">add a book</a>.</p>
+            <h4 class="text-muted">No books found in this location!</h4>
+            <p>Try searching in a different city or <a href="{% url 'add_book' %}">add a book</a>.</p>
         </div>
         {% endfor %}
     </div>

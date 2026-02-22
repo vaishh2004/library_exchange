@@ -19,7 +19,7 @@ urlpatterns = [
     path('explore/', views.book_list, name='book_list'), # Ithe 'book_list' naav asne garjeche aahe
     path('book/<int:pk>/', views.book_detail, name='book_detail'),
     # books/urls.py madhe
-path('book/<int:book_id>/request/', views.send_borrow_request, name='send_request'), 
+    path('book/<int:book_id>/request/', views.send_borrow_request, name='send_request'), 
 # Ithe 'name' jara check kara, jar 'send_request' asel tarach HTML madhe chalel.
     path('about/', views.about, name='about'),
     path('my-requests/', views.my_requests, name='my_requests'),

@@ -26,4 +26,5 @@ urlpatterns = [
     # Login/Logout sathi inbuilt views
     path('login/', auth_views.LoginView.as_view(template_name='books/login.html'), name='login'),
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
+    path('accounts/', include('allauth.urls')), # हे ॲड करा
 ]+ static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,8 +1,9 @@
-{% extends 'base.html' %} {% block content %}
+{% extends 'base.html' %} {% load socialaccount %} {# गुगल लॉगिनसाठी हे लोड करणे आवश्यक आहे #} {% block content %}
 <div class="row justify-content-center">
     <div class="col-md-4">
         <div class="card shadow-lg p-4">
             <h3 class="text-center fw-bold mb-4">Login to BookFlow</h3>
+
             {% if form.errors %}
             <div class="alert alert-danger">
                 <ul class="mb-0">
@@ -14,6 +15,7 @@
                 </ul>
             </div>
             {% endif %}
+
             <form method="POST" action="{% url 'login' %}">
                 {% csrf_token %}
                 <div class="mb-3">
@@ -26,8 +28,29 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Login</button>
             </form>
+
+            <div class="text-center my-3 text-muted">
+                <hr> <span>OR</span>
+                <hr>
+            </div>
+
+            <div class="mb-3">
+                <a href="{% provider_login_url 'google' %}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" style="width: 20px; margin-right: 10px;"> Continue with Google
+                </a>
+            </div>
+
             <p class="text-center mt-3 small">Don't have an account? <a href="{% url 'register' %}">Register</a></p>
         </div>
     </div>
 </div>
+
+<style>
+    .text-center hr {
+        display: inline-block;
+        width: 40%;
+        vertical-align: middle;
+    }
+</style>
+
 {% endblock %}
