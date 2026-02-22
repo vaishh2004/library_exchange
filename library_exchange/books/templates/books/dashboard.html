@@ -1,0 +1,172 @@
+{% extends 'base.html' %} {% block content %}
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4"><i class="fas fa-columns me-2 text-primary"></i>My Dashboard</h2>
+
+    <div class="row mb-4 mt-3">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="fas fa-book fa-2x mb-2"></i>
+                    <h6 class="text-uppercase small">My Books</h6>
+                    <h2 class="fw-bold">{{ my_books_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-warning text-dark shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="fas fa-clock fa-2x mb-2"></i>
+                    <h6 class="text-uppercase small">Pending Requests</h6>
+                    <h2 class="fw-bold text-danger">{{ pending_count }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white shadow-sm border-0">
+                <div class="card-body text-center">
+                    <i class="fas fa-check-double fa-2x mb-2"></i>
+                    <h6 class="text-uppercase small">Exchanges Done</h6>
+                    <h2 class="fw-bold">4+</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12 mb-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Manage My Books</h5>
+                    <a href="{% url 'add_book' %}" class="btn btn-sm btn-light fw-bold">+ Add New Book</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Author</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for book in my_books %}
+                                <tr>
+                                    <td><strong>{{ book.title }}</strong></td>
+                                    <td>{{ book.author }}</td>
+                                    <td><span class="badge bg-info text-dark">{{ book.category }}</span></td>
+                                    <td>
+                                        {% if book.is_available %}
+                                        <span class="text-success small fw-bold">Available</span> {% else %}
+                                        <span class="text-danger small fw-bold">Exchanged</span> {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'edit_book' book.pk %}" class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="fas fa-edit"></i> Edit
+                                        </a>
+                                        <a href="{% url 'delete_book' book.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this book?')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">You haven't added any books yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 mb-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-inbox me-2"></i>Requests Received (Incoming)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Requested By</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in incoming %}
+                                <tr>
+                                    <td><strong>{{ req.book.title }}</strong></td>
+                                    <td>{{ req.borrower.username }}</td>
+                                    <td>{{ req.requested_at|date:"d M Y" }}</td>
+                                    <td><span class="badge bg-warning text-dark">{{ req.status }}</span></td>
+                                    <td>
+                                        {% if req.status == 'Pending' %}
+                                        <a href="{% url 'approve_request' req.pk %}" class="btn btn-sm btn-success shadow-sm me-1">Accept</a>
+                                        <a href="{% url 'reject_request' req.pk %}" class="btn btn-sm btn-danger shadow-sm me-1">Reject</a>
+                                        <a href="{% url 'delete_request' req.pk %}" class="btn btn-sm btn-outline-secondary" onclick="return confirm('Cancel this request?')">Cancel</a> {% else %}
+                                        <span class="text-muted small">Processed</span> {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">No requests received yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>My Sent Requests</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Book Title</th>
+                                    <th>Owner</th>
+                                    <th>Date</th>
+                                    <th>Current Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for req in sent %}
+                                <tr>
+                                    <td><strong>{{ req.book.title }}</strong></td>
+                                    <td>{{ req.book.owner.username }}</td>
+                                    <td>{{ req.requested_at|date:"d M Y" }}</td>
+                                    <td>
+                                        {% if req.status == 'Pending' %}
+                                        <span class="badge bg-secondary">Pending</span> {% elif req.status == 'Approved' %}
+                                        <span class="badge bg-success">Approved</span> {% else %}
+                                        <span class="badge bg-danger">Rejected</span> {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">You haven't requested any books.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
